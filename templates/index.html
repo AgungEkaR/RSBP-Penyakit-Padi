@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar Diagnosis Penyakit Tanaman Padi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a472a;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #0d2818;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .panel {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 25px;
+        }
+
+        .panel h2 {
+            color: #1a472a;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 2px solid #1a472a;
+            padding-bottom: 10px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 14px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #1a472a;
+        }
+
+        .symptoms-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 10px;
+            background: white;
+        }
+
+        .symptom-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 6px;
+            border: 1px solid #d0d0d0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .symptom-item:hover {
+            background: #f0f0f0;
+            border-color: #1a472a;
+        }
+
+        .symptom-item.selected {
+            background: #e8f5e9;
+            border-color: #1a472a;
+        }
+
+        .symptom-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .symptom-label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .symptom-code {
+            font-weight: bold;
+            color: #1a472a;
+            margin-right: 8px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Times New Roman', Times, serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #1a472a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0d2818;
+        }
+
+        .btn-secondary {
+            background: #c62828;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #8e0000;
+        }
+
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1b5e20;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-panel {
+            background: white;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .result-section {
+            margin-bottom: 25px;
+        }
+
+        .result-section h3 {
+            color: #1a472a;
+            margin-bottom: 15px;
+            font-size: 17px;
+            font-weight: 600;
+            border-bottom: 2px solid #1a472a;
+            padding-bottom: 8px;
+        }
+
+        .diagnosis-card {
+            background: #f9f9f9;
+            border-left: 4px solid #1a472a;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .diagnosis-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a472a;
+            margin-bottom: 10px;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: #fff3e0;
+            color: #000;
+            border: 2px solid #ff6f00;
+            padding: 8px 16px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .info-text {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: justify;
+            font-size: 14px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #1a472a;
+            margin-top: 12px;
+            display: block;
+            font-size: 15px;
+        }
+
+        .symptom-list-result {
+            list-style: decimal;
+            padding-left: 25px;
+        }
+
+        .symptom-list-result li {
+            padding: 6px 0;
+            line-height: 1.6;
+        }
+
+        .other-diseases {
+            background: #fff8e1;
+            padding: 15px;
+            border: 1px solid #fbc02d;
+        }
+
+        .other-diseases ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .other-diseases li {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #f9a825;
+        }
+
+        .other-diseases li:last-child {
+            border-bottom: none;
+        }
+
+        .calculation-section {
+            background: #fafafa;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .calculation-step {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #d0d0d0;
+            border-left: 4px solid #1976d2;
+        }
+
+        .calculation-step h4 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .formula-title {
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .formula-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .calculation-result {
+            background: #e3f2fd;
+            border: 1px solid #1976d2;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .calculation-result strong {
+            color: #0d47a1;
+        }
+
+        .belief-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .belief-table th,
+        .belief-table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .belief-table th {
+            background: #1a472a;
+            color: white;
+            font-weight: 600;
+        }
+
+        .belief-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .belief-table tr:hover {
+            background: #f0f0f0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a472a;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .checkbox-group {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1a472a;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d2818;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .math-formula {
+            font-style: italic;
+            color: #0d47a1;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #1976d2;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sistem Pakar Diagnosis Penyakit Tanaman Padi</h1>
+            <p>Implementasi Metode Dempster-Shafer dan Forward Chaining</p>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>Pemilihan Gejala</h2>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Pencarian gejala berdasarkan kode atau deskripsi">
+                </div>
+
+                <div class="symptoms-list" id="symptomsList">
+                    {% for kode, data in gejala.items() %}
+                    <div class="symptom-item" data-code="{{ kode }}" data-name="{{ data.nama|lower }}">
+                        <input type="checkbox" id="symptom_{{ kode }}" value="{{ kode }}">
+                        <label class="symptom-label" for="symptom_{{ kode }}">
+                            <span class="symptom-code">[{{ kode }}]</span>
+                            {{ data.nama }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-success" onclick="selectAll()">Pilih Semua</button>
+                    <button class="btn btn-secondary" onclick="clearAll()">Bersihkan</button>
+                </div>
+
+                <div class="buttons" style="margin-top: 10px;">
+                    <button class="btn btn-primary" onclick="diagnose()">Proses Diagnosis</button>
+                </div>
+
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="showCalculation">
+                        <span>Tampilkan proses perhitungan metode Dempster-Shafer</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Hasil Diagnosis</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 10px;">Sedang melakukan proses analisis data</p>
+                </div>
+
+                <div id="resultContent">
+                    <div class="empty-state">
+                        <p>Silakan memilih gejala yang dialami dan tekan tombol Proses Diagnosis untuk memulai analisis sistem pakar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.symptom-item');
+            
+            items.forEach(item => {
+                const name = item.getAttribute('data-name');
+                const code = item.getAttribute('data-code').toLowerCase();
+                
+                if (name.includes(searchTerm) || code.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        document.querySelectorAll('.symptom-item input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    this.closest('.symptom-item').classList.add('selected');
+                } else {
+                    this.closest('.symptom-item').classList.remove('selected');
+                }
+            });
+        });
+
+        document.querySelectorAll('.symptom-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        function selectAll() {
+            document.querySelectorAll('.symptom-item input[type="checkbox"]').forEach(checkbox => {
+                if (checkbox.closest('.symptom-item').style.display !== 'none') {
+                    checkbox.checked = true;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function clearAll() {
+            document.querySelectorAll('.symptom-item input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+                checkbox.dispatchEvent(new Event('change'));
+            });
+            document.getElementById('resultContent').innerHTML = `
+                <div class="empty-state">
+                    <p>Silakan memilih gejala yang dialami dan tekan tombol Proses Diagnosis untuk memulai analisis sistem pakar</p>
+                </div>
+            `;
+        }
+
+        async function diagnose() {
+            const selectedSymptoms = [];
+            document.querySelectorAll('.symptom-item input[type="checkbox"]:checked').forEach(checkbox => {
+                selectedSymptoms.push(checkbox.value);
+            });
+
+            if (selectedSymptoms.length === 0) {
+                alert('Perhatian: Harap memilih minimal satu gejala untuk melakukan proses diagnosis');
+                return;
+            }
+
+            const showCalculation = document.getElementById('showCalculation').checked;
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('resultContent').innerHTML = '';
+
+            try {
+                const response = await fetch('/diagnosa', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        symptoms: selectedSymptoms,
+                        show_calculation: showCalculation
+                    })
+                });
+
+                const result = await response.json();
+
+                document.getElementById('loading').classList.remove('active');
+
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="empty-state">
+                            <p style="color: red;">Kesalahan: ${result.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="empty-state">
+                        <p style="color: red;">Terjadi kesalahan pada sistem: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(result) {
+            let html = '';
+
+            html += `
+                <div class="result-section">
+                    <h3>Daftar Gejala yang Dipilih</h3>
+                    <ul class="symptom-list-result">
+            `;
+            result.selected_symptoms.forEach((symptom, index) => {
+                html += `<li>[${symptom.code}] ${symptom.nama}</li>`;
+            });
+            html += `</ul></div>`;
+
+            if (result.calculation) {
+                html += `
+                    <div class="result-section">
+                        <h3>Proses Perhitungan Metode Dempster-Shafer</h3>
+                        <div class="calculation-section">
+                `;
+
+                html += `
+                    <div class="formula-box">
+                        <div class="formula-title">Rumus Dempster-Shafer:</div>
+                        <div class="formula-content">
+                            m<sub>1,2</sub>(Z) = [ Σ m<sub>1</sub>(X) · m<sub>2</sub>(Y) ] / [ 1 - K ]<br><br>
+                            dimana:<br>
+                            - X ∩ Y = Z (irisan himpunan)<br>
+                            - K = Σ m<sub>1</sub>(X) · m<sub>2</sub>(Y) untuk semua X ∩ Y = ∅<br>
+                            - K adalah faktor konflik/ketidakkonsistenan<br>
+                            - m(X) adalah nilai belief (kepercayaan) untuk himpunan X
+                        </div>
+                    </div>
+                `;
+
+                html += `
+                    <div class="formula-box">
+                        <div class="formula-title">Inisialisasi:</div>
+                        <div class="formula-content">
+                            Θ = {P01, P02, P03, P04, P05, P06, P07, P08}<br>
+                            m<sub>0</sub>(Θ) = 1.0<br><br>
+                            Semua diagnosis memiliki belief awal sebesar 1.0 (ketidakpastian penuh)
+                        </div>
+                    </div>
+                `;
+
+                result.calculation.forEach((step, index) => {
+                    html += `
+                        <div class="calculation-step">
+                            <h4><span class="step-number">Iterasi ${step.step}</span> ${step.symptom_name}</h4>
+                            
+                            <p style="margin: 10px 0;"><strong>Bobot Evidence (m):</strong> ${step.bobot}</p>
+                            <p style="margin: 10px 0;"><strong>Diagnosis Terkait:</strong> {${step.diagnosa_terkait}}</p>
+                            
+                            <div class="formula-box">
+                                <div class="formula-title">Proses Kombinasi Evidence:</div>
+                                <div class="formula-content">
+                                    E<sub>${step.step}</sub>: m({${step.diagnosa_terkait}}) = ${step.bobot}<br>
+                                    E<sub>${step.step}</sub>: m(Θ) = ${(1 - step.bobot).toFixed(4)}<br><br>
+                                    
+                                    Kombinasi dengan belief sebelumnya:<br>
+                    `;
+
+                    if (index === 0) {
+                        html += `
+                                    1. {Θ} ∩ {${step.diagnosa_terkait}} = {${step.diagnosa_terkait}}<br>
+                                       m({${step.diagnosa_terkait}}) = 1.0 × ${step.bobot} = ${step.bobot}<br><br>
+                                    
+                                    2. {Θ} ∩ {Θ} = {Θ}<br>
+                                       m(Θ) = 1.0 × ${(1 - step.bobot).toFixed(4)} = ${(1 - step.bobot).toFixed(4)}
+                        `;
+                    } else {
+                        html += `
+                                    Menggunakan rumus kombinasi untuk setiap kombinasi himpunan<br>
+                                    dari belief sebelumnya dengan evidence baru ini.
+                        `;
+                    }
+
+                    html += `
+                                </div>
+                            </div>
+                            
+                            <div class="calculation-result">
+                                <strong>Hasil Setelah Kombinasi dan Normalisasi:</strong>
+                                <table class="belief-table" style="margin-top: 10px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Himpunan Diagnosis</th>
+                                            <th>Nilai Belief (m)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+
+                    step.results.forEach(res => {
+                        html += `
+                                        <tr>
+                                            <td>{${res.name}}</td>
+                                            <td><strong>${res.value.toFixed(4)}</strong></td>
+                                        </tr>
+                        `;
+                    });
+
+                    html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            }
+
+            html += `<div class="result-section">`;
+            result.diagnosis.forEach(diag => {
+                html += `
+                    <div class="diagnosis-card">
+                        <div class="diagnosis-title">Hasil Diagnosis Penyakit</div>
+                        <div class="diagnosis-title" style="font-size: 20px; margin-top: 5px;">${diag.nama}</div>
+                        <div class="confidence-badge">Tingkat Kepercayaan: ${result.confidence}%</div>
+                        
+                        <span class="info-label">Keterangan Penyakit:</span>
+                        <p class="info-text">${diag.keterangan}</p>
+                        
+                        <span class="info-label">Cara Pengendalian:</span>
+                        <p class="info-text" style="white-space: pre-line;">${diag.pengendalian}</p>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+
+            if (result.other_possibilities.length > 0) {
+                html += `
+                    <div class="result-section">
+                        <h3>Kemungkinan Diagnosis Lainnya</h3>
+                        <div class="other-diseases">
+                            <ul>
+                `;
+                result.other_possibilities.forEach(other => {
+                    html += `
+                        <li>
+                            <span>${other.nama}</span>
+                            <strong>${other.confidence}%</strong>
+                        </li>
+                    `;
+                });
+                html += `</ul></div></div>`;
+            }
+
+            document.getElementById('resultContent').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
